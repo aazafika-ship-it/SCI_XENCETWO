@@ -1,320 +1,936 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>SCI_XENCETWO | ZANZOS V1.6</title>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&family=Orbitron:wght@700&display=swap" rel="stylesheet">
-    <style>
-        :root {
-            --doi-pink: #F0A8D0; --doi-rose: #F7B5CA; --doi-peach: #FFC6C6; --doi-beige: #FFEBD4;
-            --bg: #ffffff; --primary: var(--doi-pink); --secondary: var(--doi-rose);
-            --card-bg: var(--doi-beige); --text: #333333; --nav-bg: rgba(255, 255, 255, 0.95);
-            --border: rgba(0, 0, 0, 0.05); --glow: 0 4px 15px rgba(240, 168, 208, 0.3);
-        }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SCI_XENCETWO | ZANZOS V1.6</title>
+  <style>
+    :root {
+      --bg-primary: #f4f8fc;
+      --bg-secondary: #ffffff;
+      --bg-card: rgba(255, 255, 255, 0.88);
+      --text-primary: #0f172a;
+      --text-muted: #475569;
+      --accent: #0284c7;
+      --accent-hover: #0369a1;
+      --accent-soft: #e0f2fe;
+      --accent-glow: rgba(2, 132, 199, 0.18);
+      --border-color: rgba(2, 132, 199, 0.2);
+      --danger: #dc2626;
+      --success: #059669;
+      --shadow-card: 0 8px 24px rgba(15, 23, 42, 0.06);
+      --font-mono: 'Courier New', Courier, monospace;
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
 
-        body.dark-mode {
-            --bg: #1a1618; --text: #ffeef5; --card-bg: rgba(240, 168, 208, 0.08);
-            --border: rgba(240, 168, 208, 0.2); --nav-bg: rgba(26, 22, 24, 0.98);
-            --glow: 0 0 20px rgba(240, 168, 208, 0.4);
-        }
+    body.dark-mode {
+      --bg-primary: #08101e;
+      --bg-secondary: #0f1a2e;
+      --bg-card: rgba(15, 26, 46, 0.85);
+      --text-primary: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #7dd3fc;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --accent-glow: rgba(56, 189, 248, 0.25);
+      --border-color: rgba(56, 189, 248, 0.24);
+      --shadow-card: 0 8px 24px rgba(0, 0, 0, 0.4);
+    }
 
-        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; transition: all 0.3s ease; -webkit-tap-highlight-color: transparent; }
-        body { background: var(--bg); color: var(--text); min-height: 100vh; overflow-x: hidden; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
 
-        #loader { position: fixed; inset: 0; background: var(--bg); z-index: 9999; display: flex; flex-direction: column; align-items: center; justify-content: center; }
-        .loader-ring { width: 70px; height: 70px; border: 5px solid var(--doi-beige); border-top: 5px solid var(--doi-pink); border-radius: 50%; animation: spin 1s linear infinite; box-shadow: var(--glow); }
-        @keyframes spin { to { transform: rotate(360deg); } }
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-primary);
+      background-image: radial-gradient(var(--border-color) 1px, transparent 1px);
+      background-size: 22px 22px;
+      color: var(--text-primary);
+      min-height: 100vh;
+      padding-bottom: 84px;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
 
-        #app { display: none; padding: 15px; padding-bottom: 120px; opacity: 0; }
-        .enter-active { animation: slideUp 0.6s cubic-bezier(0.2, 1, 0.3, 1) forwards; }
-        @keyframes slideUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+    /* Boot Screen */
+    #boot-screen {
+      position: fixed;
+      inset: 0;
+      background: var(--bg-primary);
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      transition: opacity 0.4s ease, visibility 0.4s ease;
+    }
 
-        header h1 { font-family: 'Orbitron'; font-size: 22px; color: var(--doi-pink); text-shadow: var(--glow); text-align: center; margin: 25px 0; letter-spacing: 2px; }
-        .floating-ctrl { position: fixed; top: 20px; right: 15px; z-index: 1001; display: flex; gap: 8px; }
-        .btn-round { width: 40px; height: 40px; border-radius: 50%; background: var(--card-bg); border: 1.5px solid var(--doi-pink); display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: var(--glow); font-size: 18px; }
+    #boot-screen.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
 
-        .hero-box { width: 100%; border-radius: 20px; overflow: hidden; border: 2px solid var(--border); box-shadow: var(--glow); margin-bottom: 20px; background: var(--doi-beige); min-height: 160px; }
-        .hero-img { width: 100%; height: auto; display: block; object-fit: cover; }
+    .boot-text {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 1rem;
+      letter-spacing: 2px;
+      color: var(--accent);
+    }
 
-        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px; }
-        .card { background: var(--card-bg); padding: 22px 10px; border-radius: 18px; text-align: center; border: 1.5px solid var(--border); backdrop-filter: blur(5px); cursor: pointer; }
-        .card:active { transform: scale(0.95); background: var(--doi-rose); }
-        .card span { font-size: 28px; display: block; margin-bottom: 5px; }
-        .card h3 { font-size: 10px; color: var(--doi-pink); text-transform: uppercase; letter-spacing: 1px; }
+    .boot-bar {
+      width: 220px;
+      height: 6px;
+      background: var(--accent-soft);
+      border-radius: 99px;
+      overflow: hidden;
+      border: 1px solid var(--border-color);
+    }
 
-        .page { display: none; }
-        .page.active { display: block; animation: fadeIn 0.4s ease; }
-        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    .boot-progress {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      animation: loadBoot 0.9s ease-out forwards;
+    }
 
-        .list { background: var(--card-bg); border-radius: 20px; padding: 10px; margin-top: 15px; border: 1px solid var(--border); }
-        .item { display: flex; align-items: center; justify-content: space-between; padding: 14px 10px; border-bottom: 1px solid var(--border); }
-        .item:last-child { border-bottom: none; }
+    @keyframes loadBoot {
+      to { width: 100%; }
+    }
 
-        .day-title { font-family: 'Orbitron'; font-size: 12px; color: var(--doi-pink); margin: 20px 0 10px 5px; display: block; border-left: 4px solid var(--doi-pink); padding-left: 10px; }
-        .back-btn { background: var(--doi-pink); color: #fff; padding: 8px 18px; border-radius: 10px; font-size: 10px; font-weight: 900; margin-bottom: 20px; display: inline-block; font-family: 'Orbitron'; cursor: pointer; }
-        .admin-input { width: 100%; padding: 14px; border-radius: 12px; border: 1.5px solid var(--doi-pink); background: transparent; color: var(--text); margin-bottom: 12px; font-size: 12px; outline: none; }
-        .save-btn { background: var(--doi-pink); color: #fff; width: 100%; padding: 14px; border-radius: 12px; font-weight: bold; border: none; font-family: 'Orbitron'; font-size: 11px; cursor: pointer; }
+    /* Top Bar */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--bg-card);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-color);
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
 
-        .nav { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); width: 85%; background: var(--nav-bg); backdrop-filter: blur(15px); padding: 12px; border-radius: 35px; display: flex; justify-content: space-around; border: 1.5px solid var(--doi-pink); z-index: 1000; box-shadow: var(--glow); }
-        .nav-btn { font-size: 22px; color: #bbb; cursor: pointer; }
-        .nav-btn.active { color: var(--doi-pink); filter: drop-shadow(0 0 5px var(--doi-pink)); }
+    .brand {
+      display: flex;
+      flex-direction: column;
+    }
 
-        .date-display { font-family: 'Orbitron'; font-size: 10px; color: var(--doi-rose); text-align: center; margin-bottom: 15px; letter-spacing: 1px; }
-        footer { text-align: center; padding: 30px 0; opacity: 0.6; font-family: 'Orbitron'; font-size: 8px; color: var(--doi-pink); }
-        
-        /* Banner Style */
-        .banner { background: linear-gradient(135deg, var(--doi-pink), var(--doi-rose)); border-radius: 20px; padding: 15px; color: white; text-align: center; margin-bottom: 20px; box-shadow: var(--glow); }
-        .banner p { font-family: 'Orbitron'; font-size: 8px; letter-spacing: 2px; margin-bottom: 5px; }
-        .banner h2 { font-size: 20px; margin-bottom: 5px; }
-    </style>
+    .brand-sub {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--accent);
+      font-weight: 700;
+      letter-spacing: 1px;
+    }
+
+    .brand-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+    }
+
+    .top-controls {
+      display: flex;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      width: 38px;
+      height: 38px;
+      font-size: 1.05rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.15s ease, background 0.2s ease;
+    }
+
+    .icon-btn:hover {
+      transform: translateY(-1px);
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    /* Container */
+    main {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 18px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .section-tag {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: 1px;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Next Mission Banner */
+    .mission-box {
+      border-left: 4px solid var(--accent);
+    }
+
+    .mission-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .mission-desc {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    /* Menu Grid */
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    @media (max-width: 480px) {
+      .menu-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .menu-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 16px 12px;
+      text-align: center;
+      cursor: pointer;
+      box-shadow: var(--shadow-card);
+      transition: all 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .menu-item:hover, .menu-item.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      transform: translateY(-2px);
+    }
+
+    .menu-icon {
+      font-size: 1.65rem;
+    }
+
+    .menu-label {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    /* Panels */
+    .view-panel {
+      display: none;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .view-panel.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .panel-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    /* Buttons & Inputs */
+    .btn {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+      box-shadow: 0 4px 12px var(--accent-glow);
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: var(--border-color);
+    }
+
+    .btn-secondary:hover {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-danger {
+      background: rgba(220, 38, 38, 0.12);
+      color: var(--danger);
+      border-color: rgba(220, 38, 38, 0.25);
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-secondary);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 0.9rem;
+      margin-bottom: 10px;
+      outline: none;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+
+    /* Lists & Tables */
+    .list-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      margin-bottom: 8px;
+      gap: 10px;
+    }
+
+    .badge {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 20px 10px;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    /* Modal Login */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 500;
+      padding: 16px;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 360px;
+      background: var(--bg-secondary);
+      border: 1px solid var(--accent);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: var(--shadow-card);
+    }
+
+    /* Gallery Grid */
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .gallery-card {
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border-color);
+      background: var(--bg-secondary);
+    }
+
+    .gallery-card img {
+      width: 100%;
+      height: 130px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .gallery-caption {
+      padding: 8px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    /* Footer */
+    footer {
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 16px;
+      font-family: var(--font-mono);
+    }
+
+    /* Bottom Nav */
+    .bottom-nav {
+      position: fixed;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--bg-card);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border-color);
+      box-shadow: var(--shadow-card);
+      border-radius: 99px;
+      padding: 6px 14px;
+      display: flex;
+      gap: 14px;
+      z-index: 200;
+    }
+
+    .nav-dot {
+      background: transparent;
+      border: none;
+      font-size: 1.25rem;
+      padding: 8px 12px;
+      border-radius: 99px;
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.15s ease;
+    }
+
+    .nav-dot:hover, .nav-dot.active {
+      background: var(--accent-soft);
+      transform: translateY(-2px);
+    }
+  </style>
 </head>
-<body onload="initApp()">
+<body>
 
-    <div id="loader">
-        <div class="loader-ring"></div>
-        <p style="font-family:'Orbitron'; color:var(--doi-pink); margin-top:20px; font-size:9px; letter-spacing:3px;">ZANZOS_V1.6_BOOTING...</p>
+  <!-- Boot Screen -->
+  <div id="boot-screen">
+    <div class="boot-text">ZANZOS_V1.6_BOOTING...</div>
+    <div class="boot-bar"><div class="boot-progress"></div></div>
+  </div>
+
+  <!-- Header -->
+  <header>
+    <div class="brand">
+      <span class="brand-sub">ZANZOS V1.6 // BLUE-WHITE EDITION</span>
+      <span class="brand-title">SCI_XENCETWO</span>
     </div>
-
-    <div class="floating-ctrl">
-        <div class="btn-round" onclick="toggleTheme()" id="theme-icon">🌓</div>
-        <div class="btn-round" onclick="toggleAudio()" id="audio-icon">🔇</div>
+    <div class="top-controls">
+      <button class="icon-btn" id="theme-toggle" title="Ganti Tema (Putih-Biru / Navy)">🌓</button>
+      <button class="icon-btn" id="sound-toggle" title="Efek Suara">🔇</button>
     </div>
+  </header>
 
-    <div id="admin-modal" style="position:fixed; inset:0; background:rgba(0,0,0,0.7); z-index:10000; display:none; align-items:center; justify-content:center; padding:20px;">
-        <div style="background:var(--bg); width:100%; max-width:280px; padding:25px; border-radius:20px; border:2px solid var(--doi-pink); text-align:center;">
-            <p style="font-family:'Orbitron'; font-size:10px; color:var(--doi-pink); margin-bottom:15px;">SECURE_LOGIN</p>
-            <input type="password" id="admin-pass" class="admin-input" placeholder="PASS_CODE" style="text-align:center;">
-            <button onclick="verifyAdmin()" class="save-btn">ACCESS_SYSTEM</button>
-            <button onclick="closeModal()" style="background:transparent; color:gray; border:none; margin-top:10px; font-size:9px;">CANCEL</button>
+  <main>
+    <!-- Status & Next Mission -->
+    <section class="card mission-box">
+      <div class="section-tag">
+        <span>NEXT_MISSION</span>
+        <span id="live-clock">--:--</span>
+      </div>
+      <div class="mission-title" id="mission-title">Standby Mode — Jadwal Normal</div>
+      <div class="mission-desc" id="mission-desc">Belum ada agenda mendesak hari ini, Agent. Tetap pantau log tugas di bawah.</div>
+    </section>
+
+    <!-- Dashboard Home View -->
+    <div id="view-home" class="view-panel active">
+      <div class="menu-grid">
+        <div class="menu-item" onclick="openView('absensi')">
+          <span class="menu-icon">📝</span>
+          <span class="menu-label">Absensi</span>
         </div>
-    </div>
-
-    <audio id="audioPlayer" loop><source src="lagu_web/menteri.mp3" type="audio/mpeg"></audio>
-
-    <div id="app">
-        <div id="home" class="page active">
-            <header><h1>SCI_XENCETWO</h1></header>
-            <div id="current-date" class="date-display"></div>
-            
-            <div class="banner" id="next-class-container">
-                <p>NEXT_MISSION</p>
-                <h2 id="next-mapel">--</h2>
-                <span id="next-timer" style="font-size: 10px; opacity: 0.9;">Scanning...</span>
-            </div>
-
-            <div class="hero-box"><img src="./img/sekelas.jpg" class="hero-img" onerror="this.src='https://via.placeholder.com/600x300/F0A8D0/ffffff?text=X_ENCETWO_TEAM'"></div>
-            
-            <div class="grid">
-                <div class="card" onclick="move('absen')"><span>📝</span><h3>Absensi</h3></div>
-                <div class="card" onclick="move('siswa')"><span>🎓</span><h3>Siswa</h3></div>
-                <div class="card" onclick="move('jadwal')"><span>📚</span><h3>Mapel</h3></div>
-                <div class="card" onclick="move('piket')"><span>🧹</span><h3>Piket</h3></div>
-                <div class="card" onclick="move('galeri')"><span>🖼️</span><h3>Galeri</h3></div>
-                <div class="card" onclick="openAdminModal()"><span>⚙️</span><h3>Admin</h3></div>
-            </div>
-
-            <span class="day-title">ASSIGNMENT_LOG</span>
-            <div class="list" style="border: 2px dashed var(--doi-pink);">
-                <div id="info-tugas-display" style="padding: 15px; font-size: 12px; line-height: 1.6;">
-                    Belum ada tugas hari ini, Agent. Santai dulu!
-                </div>
-            </div>
+        <div class="menu-item" onclick="openView('siswa')">
+          <span class="menu-icon">🎓</span>
+          <span class="menu-label">Siswa</span>
         </div>
-
-        <div id="jadwal" class="page"><div class="back-btn" onclick="move('home')">← BACK</div><div id="isi-jadwal"></div></div>
-        <div id="piket" class="page"><div class="back-btn" onclick="move('home')">← BACK</div><div id="isi-piket"></div></div>
-        <div id="absen" class="page"><div class="back-btn" onclick="move('home')">← BACK</div><div id="isi-absen"></div></div>
-        <div id="siswa" class="page"><div class="back-btn" onclick="move('home')">← BACK</div><input type="text" id="searchSiswa" onkeyup="filterSiswa()" placeholder="SEARCH..." class="admin-input"><div class="list" id="isi-siswa"></div></div>
-
-        <div id="admin-page" class="page">
-            <div class="back-btn" onclick="move('home')">← EXIT</div>
-            <span class="day-title">UPDATE_TUGAS</span>
-            <div class="list" style="padding:15px;">
-                <textarea id="input-tugas-baru" class="admin-input" rows="4" placeholder="Tulis tugas di sini... (Gunakan <br> untuk baris baru)"></textarea>
-                <button onclick="simpanTugas()" class="save-btn">UPDATE_ASSIGNMENT</button>
-            </div>
-            <span class="day-title">UPDATE_ABSENSI</span>
-            <div class="list"><div id="admin-isi-absen"></div></div>
+        <div class="menu-item" onclick="openView('mapel')">
+          <span class="menu-icon">📚</span>
+          <span class="menu-label">Mapel & Tugas</span>
         </div>
+        <div class="menu-item" onclick="openView('piket')">
+          <span class="menu-icon">🧹</span>
+          <span class="menu-label">Piket</span>
+        </div>
+        <div class="menu-item" onclick="openView('galeri')">
+          <span class="menu-icon">🖼️</span>
+          <span class="menu-label">Galeri</span>
+        </div>
+        <div class="menu-item" onclick="handleAdminAccess()">
+          <span class="menu-icon">⚙️</span>
+          <span class="menu-label">Admin</span>
+        </div>
+      </div>
 
-        <footer><p>© 2026 SCI_XENCETWO | A. ZAINAL BAGUS M.</p></footer>
+      <!-- Assignment Log Ringkas -->
+      <section class="card" style="margin-top: 16px;">
+        <div class="section-tag">
+          <span>ASSIGNMENT_LOG</span>
+          <span class="badge" id="task-count">0 TUGAS</span>
+        </div>
+        <div id="home-task-list"></div>
+      </section>
     </div>
 
-    <div class="nav">
-        <div class="nav-btn active" id="nav-home" onclick="move('home')">🏠</div>
-        <div class="nav-btn" onclick="move('jadwal')">📚</div>
-        <div class="nav-btn" onclick="move('piket')">🧹</div>
-        <div class="nav-btn" onclick="openAdminModal()">⚙️</div>
+    <!-- View: Absensi -->
+    <div id="view-absensi" class="view-panel card">
+      <div class="panel-header">
+        <span class="panel-title">📝 ABSENSI HARIAN</span>
+        <button class="btn btn-secondary" onclick="openView('home')">← BACK</button>
+      </div>
+      <div id="absensi-list"></div>
+      <button class="btn btn-primary" style="width: 100%; margin-top: 8px;" onclick="saveAbsensi()">SIMPAN REKAP ABSENSI</button>
     </div>
 
-    <script>
-        const murid = ["ADITYA PUTRA KUSUMA", "AHMAD ZAINAL BAGUS M.", "ALYA SAFFANAH ZAHRA", "ANDINA PUTRI CAHYANI", "AURA TAHTA ALFINA", "AYYESA FANNY ZAHRA Z.", "DIAN FATIKHASARI", "DINDA AYU MONICA", "DIVA ANGGRAINI MAGHFIROH", "ELVIA ADINSA JULYSTA", "ESA ROSITA", "FADHKAMIL HARITS ALGHANY H.", "FALENTINA JIHAN TRISNAWATI", "ISTIK FEBRIANA", "M. RAFI ZAIDAAN M.", "MOCH. SAMSUL WAHYUDI", "MUFIDATUL ISNA", "MUHAMMAD RIFKI", "MUKHAMAD SANDY ABDUL HADI", "MUSTIKATUN NISA", "NADIA ZULFA ANDIN NUR AINI", "NADIN RAMADANI ISMAIL", "NAZZILATUR RAHMANIA", "OLIVIA FITRI AL ZAHRA", "RADITYA YOGA PRIMATAMA", "SALSABILA PUTRI", "SELVIA MIRDA ALESIA", "SHAKIYA AURA PRADITHA", "SINDY AMEYLIA PUTRI", "TRI BAYU MAULANA", "VALLENTINO ZULNANDA P.", "WAHYU JATMIKO", "WISNU BAGUS SAJIWO", "PUTRI DWI ARISTA", "MUHAMMAD ZABRIAN A."];
+    <!-- View: Siswa -->
+    <div id="view-siswa" class="view-panel card">
+      <div class="panel-header">
+        <span class="panel-title">🎓 DIREKTORI SISWA</span>
+        <button class="btn btn-secondary" onclick="openView('home')">← BACK</button>
+      </div>
+      <input type="text" id="search-siswa" placeholder="Cari nama atau nomor absen..." oninput="renderSiswa()" />
+      <div id="siswa-list"></div>
+    </div>
 
-        const dataJadwal = {
-            "SENIN": [{jam:"07:00",mapel:"SE"},{jam:"07:45",mapel:"SE"},{jam:"08:30",mapel:"POK"},{jam:"09:15",mapel:"BK"},{jam:"10:10",mapel:"SKI"},{jam:"10:55",mapel:"SKI"},{jam:"11:50",mapel:"AA"},{jam:"13:00",mapel:"AA"},{jam:"13:45",mapel:"BA"},{jam:"14:30",mapel:"BA"},{jam:"15:15",mapel:"BO"},{jam:"15:30",mapel:"BO"}],
-            "SELASA": [{jam:"07:00",mapel:"SE"},{jam:"07:45",mapel:"SE"},{jam:"08:30",mapel:"BIN"},{jam:"09:15",mapel:"KM"},{jam:"10:10",mapel:"FK"},{jam:"10:55",mapel:"FK"},{jam:"11:50",mapel:"FS"},{jam:"13:00",mapel:"FS"},{jam:"13:45",mapel:"MT"},{jam:"14:30",mapel:"MT"},{jam:"15:15",mapel:"BIG TL"},{jam:"15:30",mapel:"BIG TL"}],
-            "RABU": [{jam:"07:00",mapel:"RA"},{jam:"07:45",mapel:"AH"},{jam:"08:30",mapel:"AH"},{jam:"09:15",mapel:"BO"},{jam:"10:10",mapel:"BO"},{jam:"10:55",mapel:"PP"},{jam:"11:50",mapel:"PP"},{jam:"13:00",mapel:"SJ"},{jam:"13:45",mapel:"SJ"},{jam:"14:30",mapel:"TBS"},{jam:"15:15",mapel:"TBS"},{jam:"15:30",mapel:"TBS"}],
-            "KAMIS": [{jam:"07:00",mapel:"KA"},{jam:"07:45",mapel:"SB"},{jam:"08:30",mapel:"SB"},{jam:"09:15",mapel:"PK"},{jam:"10:10",mapel:"PK"},{jam:"10:55",mapel:"BIG TL"},{jam:"11:50",mapel:"BIG TL"},{jam:"13:00",mapel:"RS"},{jam:"13:45",mapel:"RS"},{jam:"14:30",mapel:"FS"},{jam:"15:15",mapel:"BIN"},{jam:"15:30",mapel:"BIN"}],
-            "JUM'AT": [{jam:"07:00",mapel:"JU"},{jam:"07:45",mapel:"KM"},{jam:"08:30",mapel:"KM"},{jam:"09:15",mapel:"MT"},{jam:"10:10",mapel:"MT"},{jam:"10:55",mapel:"PBL"},{jam:"11:50",mapel:"PBL"},{jam:"13:00",mapel:"BIG"},{jam:"13:45",mapel:"BIG"}]
-        };
+    <!-- View: Mapel & Tugas -->
+    <div id="view-mapel" class="view-panel card">
+      <div class="panel-header">
+        <span class="panel-title">📚 JADWAL MAPEL & TUGAS</span>
+        <button class="btn btn-secondary" onclick="openView('home')">← BACK</button>
+      </div>
+      <div id="mapel-list"></div>
+    </div>
 
-        const dataPiket = {
-            "SENIN": ["Valentino", "Nadin", "Dian", "Sindy", "Humam", "Shakiya", "Rista"],
-            "SELASA": ["Alya", "Ayyesa", "Sandy", "Miko", "Bagus", "Tata", "Zabrian"],
-            "RABU": ["Zainal", "Falen", "Rifki", "Elsa", "Salsa", "Dinda", "Olivia"],
-            "KAMIS": ["Tika", "Isna", "Andiina", "Zila", "Istik", "Wahyu", "Raditya"],
-            "JUM'AT": ["Rafi", "Bayu", "Adit", "Esa", "Diva", "Elvia", "Andin"]
-        };
+    <!-- View: Piket -->
+    <div id="view-piket" class="view-panel card">
+      <div class="panel-header">
+        <span class="panel-title">🧹 JADWAL PIKET KELAS</span>
+        <button class="btn btn-secondary" onclick="openView('home')">← BACK</button>
+      </div>
+      <div id="piket-list"></div>
+    </div>
 
-        let isAdmin = false;
-        let dataAbsen = JSON.parse(localStorage.getItem('db_xencetwo_2026')) || {};
-        let teksTugas = localStorage.getItem('info_tugas_xencetwo') || "Belum ada tugas hari ini, Agent. Santai dulu!";
+    <!-- View: Galeri -->
+    <div id="view-galeri" class="view-panel card">
+      <div class="panel-header">
+        <span class="panel-title">🖼️ GALERI KELAS</span>
+        <button class="btn btn-secondary" onclick="openView('home')">← BACK</button>
+      </div>
+      <div class="gallery-grid" id="galeri-list"></div>
+    </div>
 
-        function initApp() {
-            if(localStorage.getItem('theme') === 'dark') document.body.classList.add('dark-mode');
-            document.getElementById('info-tugas-display').innerHTML = teksTugas;
-            document.getElementById('input-tugas-baru').value = teksTugas;
-            setTimeout(() => {
-                document.getElementById('loader').style.display = 'none';
-                document.getElementById('app').style.display = 'block';
-                document.getElementById('app').classList.add('enter-active');
-                displayDate();
-                updateNextClass();
-            }, 1500);
+    <!-- View: Admin -->
+    <div id="view-admin" class="view-panel card">
+      <div class="panel-header">
+        <span class="panel-title">⚙️ ADMIN CONTROL PANEL</span>
+        <div style="display: flex; gap: 6px;">
+          <button class="btn btn-danger" onclick="logoutAdmin()">← EXIT</button>
+          <button class="btn btn-secondary" onclick="openView('home')">← BACK</button>
+        </div>
+      </div>
+
+      <div class="section-tag">UPDATE_TUGAS / ASSIGNMENT</div>
+      <input type="text" id="input-mapel" placeholder="Nama Mata Pelajaran (misal: Matematika)" />
+      <input type="text" id="input-tugas" placeholder="Detail Tugas / Deadline" />
+      <button class="btn btn-primary" style="width: 100%; margin-bottom: 16px;" onclick="addTugas()">+ TAMBAH TUGAS</button>
+
+      <div class="section-tag">UPDATE_NEXT_MISSION</div>
+      <input type="text" id="input-mission-title" placeholder="Judul Misi / Agenda Penting" />
+      <input type="text" id="input-mission-desc" placeholder="Keterangan Singkat" />
+      <button class="btn btn-primary" style="width: 100%;" onclick="updateMission()">SIMPAN AGENDA</button>
+    </div>
+
+    <footer>© 2026 SCI_XENCETWO | A. ZAINAL BAGUS M.</footer>
+  </main>
+
+  <!-- Modal Secure Login -->
+  <div class="modal-overlay" id="login-modal">
+    <div class="modal-box">
+      <div class="section-tag">SECURE_LOGIN</div>
+      <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 12px;">
+        Masukkan kode akses pengurus kelas (default: <b>admin123</b>).
+      </p>
+      <input type="password" id="admin-pass" placeholder="Passcode..." onkeydown="if(event.key==='Enter') verifyLogin()" />
+      <div style="display: flex; gap: 8px; justify-content: flex-end;">
+        <button class="btn btn-secondary" onclick="closeLoginModal()">CANCEL</button>
+        <button class="btn btn-primary" onclick="verifyLogin()">ACCESS_SYSTEM</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav">
+    <button class="nav-dot active" onclick="openView('home')" title="Home">🏠</button>
+    <button class="nav-dot" onclick="openView('mapel')" title="Mapel & Tugas">📚</button>
+    <button class="nav-dot" onclick="openView('piket')" title="Piket">🧹</button>
+    <button class="nav-dot" onclick="handleAdminAccess()" title="Admin">⚙️</button>
+  </nav>
+
+  <script>
+    // Data Awal Default
+    const defaultData = {
+      siswa: [
+        { no: 1, nama: "Akhmad Zainal Bagus M.", peran: "Dev / IT Class", status: "Hadir" },
+        { no: 2, nama: "Agent 02", peran: "Ketua Kelas", status: "Hadir" },
+        { no: 3, nama: "Agent 03", peran: "Sekretaris", status: "Hadir" },
+        { no: 4, nama: "Agent 04", peran: "Bendahara", status: "Hadir" }
+      ],
+      tugas: [],
+      piket: [
+        { hari: "Senin", anggota: "Kelompok 1 (Absen 1 - 6)" },
+        { hari: "Selasa", anggota: "Kelompok 2 (Absen 7 - 12)" },
+        { hari: "Rabu", anggota: "Kelompok 3 (Absen 13 - 18)" },
+        { hari: "Kamis", anggota: "Kelompok 4 (Absen 19 - 24)" },
+        { hari: "Jumat", anggota: "Kelompok 5 (Absen 25 - Selesai)" }
+      ],
+      galeri: [
+        {
+          url: "https://images.unsplash.com/photo-1517694712202-14dd9538aa97?auto=format&fit=crop&w=600&q=80",
+          caption: "ZANZOS Workspace Setup"
+        },
+        {
+          url: "https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&w=600&q=80",
+          caption: "Dokumentasi SCI_XENCETWO"
         }
+      ],
+      mission: {
+        title: "Standby Mode — Jadwal Normal",
+        desc: "Belum ada agenda mendesak hari ini, Agent. Santai dulu!"
+      }
+    };
 
-        function simpanTugas() {
-            teksTugas = document.getElementById('input-tugas-baru').value;
-            localStorage.setItem('info_tugas_xencetwo', teksTugas);
-            document.getElementById('info-tugas-display').innerHTML = teksTugas;
-            alert("TASK_LOG_UPDATED");
-        }
+    let appData = JSON.parse(localStorage.getItem("sci_xencetwo_data")) || defaultData;
+    let isAdmin = sessionStorage.getItem("zanzos_admin") === "true";
+    let soundEnabled = false;
 
-        function updateNextClass() {
-            const now = new Date();
-            const days = ["MINGGU", "SENIN", "SELASA", "RABU", "KAMIS", "JUM'AT", "SABTU"];
-            const currentDay = days[now.getDay()];
-            const currentTime = now.getHours() * 60 + now.getMinutes();
-            const nextMapelEl = document.getElementById('next-mapel');
-            const nextTimerEl = document.getElementById('next-timer');
+    function saveData() {
+      localStorage.setItem("sci_xencetwo_data", JSON.stringify(appData));
+    }
 
-            if (currentDay === "SABTU" || currentDay === "MINGGU") {
-                nextMapelEl.innerText = "WEEKEND!";
-                nextTimerEl.innerText = "Enjoy your day!";
-                return;
+    // Boot Animation
+    window.addEventListener("DOMContentLoaded", () => {
+      setTimeout(() => {
+        document.getElementById("boot-screen").classList.add("hidden");
+      }, 950);
+      renderAll();
+      updateClock();
+      setInterval(updateClock, 1000);
+    });
+
+    function updateClock() {
+      const now = new Date();
+      document.getElementById("live-clock").textContent = now.toLocaleTimeString("id-ID", {
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+    }
+
+    // Beep Sound Effect (Web Audio API - tanpa file eksternal)
+    function playBeep() {
+      if (!soundEnabled) return;
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(620, ctx.currentTime);
+        gain.gain.setValueAtTime(0.05, ctx.currentTime);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.06);
+      } catch (e) {}
+    }
+
+    // Theme & Sound Toggles
+    document.getElementById("theme-toggle").addEventListener("click", () => {
+      document.body.classList.toggle("dark-mode");
+      playBeep();
+    });
+
+    document.getElementById("sound-toggle").addEventListener("click", (e) => {
+      soundEnabled = !soundEnabled;
+      e.currentTarget.textContent = soundEnabled ? "🔊" : "🔇";
+      if (soundEnabled) playBeep();
+    });
+
+    // Navigation
+    function openView(viewName) {
+      playBeep();
+      document.querySelectorAll(".view-panel").forEach((el) => el.classList.remove("active"));
+      const target = document.getElementById("view-" + viewName);
+      if (target) target.classList.add("active");
+
+      document.querySelectorAll(".nav-dot").forEach((btn) => btn.classList.remove("active"));
+      if (viewName === "home") document.querySelectorAll(".nav-dot")[0].classList.add("active");
+      if (viewName === "mapel") document.querySelectorAll(".nav-dot")[1].classList.add("active");
+      if (viewName === "piket") document.querySelectorAll(".nav-dot")[2].classList.add("active");
+      if (viewName === "admin") document.querySelectorAll(".nav-dot")[3].classList.add("active");
+    }
+
+    // Admin Auth
+    function handleAdminAccess() {
+      playBeep();
+      if (isAdmin) {
+        openView("admin");
+      } else {
+        document.getElementById("login-modal").classList.add("active");
+        document.getElementById("admin-pass").focus();
+      }
+    }
+
+    function closeLoginModal() {
+      document.getElementById("login-modal").classList.remove("active");
+      document.getElementById("admin-pass").value = "";
+    }
+
+    function verifyLogin() {
+      const pass = document.getElementById("admin-pass").value;
+      if (pass === "admin123") {
+        isAdmin = true;
+        sessionStorage.setItem("zanzos_admin", "true");
+        closeLoginModal();
+        openView("admin");
+      } else {
+        alert("ACCESS_DENIED: Passcode salah.");
+      }
+    }
+
+    function logoutAdmin() {
+      isAdmin = false;
+      sessionStorage.removeItem("zanzos_admin");
+      openView("home");
+    }
+
+    // Render Functions
+    function renderAll() {
+      renderMission();
+      renderTasks();
+      renderAbsensi();
+      renderSiswa();
+      renderPiket();
+      renderGaleri();
+    }
+
+    function renderMission() {
+      document.getElementById("mission-title").textContent = appData.mission.title;
+      document.getElementById("mission-desc").textContent = appData.mission.desc;
+    }
+
+    function renderTasks() {
+      const homeList = document.getElementById("home-task-list");
+      const mapelList = document.getElementById("mapel-list");
+      document.getElementById("task-count").textContent = `${appData.tugas.length} TUGAS`;
+
+      if (appData.tugas.length === 0) {
+        const emptyHTML = `<div class="empty-state">Belum ada tugas hari ini, Agent. Santai dulu!</div>`;
+        homeList.innerHTML = emptyHTML;
+        mapelList.innerHTML = emptyHTML;
+        return;
+      }
+
+      const itemsHTML = appData.tugas
+        .map(
+          (item, index) => `
+          <div class="list-item">
+            <div>
+              <strong>${item.mapel}</strong>
+              <div style="font-size: 0.84rem; color: var(--text-muted);">${item.detail}</div>
+            </div>
+            ${
+              isAdmin
+                ? `<button class="btn btn-danger" onclick="deleteTugas(${index})">HAPUS</button>`
+                : `<span class="badge">AKTIF</span>`
             }
+          </div>
+        `
+        )
+        .join("");
 
-            const jadwalHariIni = dataJadwal[currentDay];
-            let found = false;
-            for (let i = 0; i < jadwalHariIni.length; i++) {
-                const [hour, minute] = jadwalHariIni[i].jam.split(':').map(Number);
-                if ((hour * 60 + minute) > currentTime) {
-                    nextMapelEl.innerText = jadwalHariIni[i].mapel;
-                    nextTimerEl.innerText = `Dimulai jam ${jadwalHariIni[i].jam}`;
-                    found = true; break;
-                }
-            }
-            if (!found) { nextMapelEl.innerText = "FINISH"; nextTimerEl.innerText = "Go Home Safely!"; }
-        }
+      homeList.innerHTML = itemsHTML;
+      mapelList.innerHTML = itemsHTML;
+    }
 
-        function move(id) {
-            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-            document.getElementById(id).classList.add('active');
-            if(id === 'jadwal') renderJadwal();
-            if(id === 'piket') renderPiket();
-            if(id === 'siswa') renderSiswa();
-            if(id === 'absen') renderAbsen();
-            if(id === 'admin-page') renderAdminAbsen();
-            window.scrollTo(0,0);
-        }
+    function renderAbsensi() {
+      const container = document.getElementById("absensi-list");
+      container.innerHTML = appData.siswa
+        .map(
+          (s, idx) => `
+          <div class="list-item">
+            <div>
+              <strong>${s.no}. ${s.nama}</strong>
+            </div>
+            <select style="width: auto; margin: 0;" onchange="changeStatus(${idx}, this.value)">
+              <option value="Hadir" ${s.status === "Hadir" ? "selected" : ""}>Hadir</option>
+              <option value="Izin" ${s.status === "Izin" ? "selected" : ""}>Izin</option>
+              <option value="Sakit" ${s.status === "Sakit" ? "selected" : ""}>Sakit</option>
+              <option value="Alpha" ${s.status === "Alpha" ? "selected" : ""}>Alpha</option>
+            </select>
+          </div>
+        `
+        )
+        .join("");
+    }
 
-        function renderJadwal() {
-            let h = "";
-            for(let hari in dataJadwal) {
-                h += `<span class="day-title">${hari}</span><div class="list">`;
-                dataJadwal[hari].forEach((item, index) => {
-                    h += `<div class="item"><div style="display:flex; flex-direction:column;"><span style="font-weight:600;">${item.mapel}</span><span style="font-size:8px; opacity:0.6;">Jam ke-${index + 1}</span></div><span style="font-size:10px; color:var(--doi-pink);">${item.jam}</span></div>`;
-                });
-                h += `</div>`;
-            }
-            document.getElementById('isi-jadwal').innerHTML = h;
-        }
+    function changeStatus(idx, val) {
+      appData.siswa[idx].status = val;
+    }
 
-        function renderPiket() {
-            let h = "";
-            for(let hari in dataPiket) {
-                h += `<span class="day-title">${hari}</span><div class="list">`;
-                dataPiket[hari].forEach(n => {
-                    h += `<div class="item"><span>${n}</span><span>🧹</span></div>`;
-                });
-                h += `</div>`;
-            }
-            document.getElementById('isi-piket').innerHTML = h;
-        }
+    function saveAbsensi() {
+      saveData();
+      playBeep();
+      alert("Data absensi berhasil disimpan!");
+    }
 
-        function renderAbsen() {
-            let h = `<div class="list">`;
-            murid.forEach((n, i) => {
-                let no = (i+1).toString().padStart(2, '0');
-                let st = dataAbsen[no] || "HADIR";
-                h += `<div class="item"><span>${n}</span><span style="font-size:10px; color:var(--doi-pink); font-weight:700;">${st}</span></div>`;
-            });
-            document.getElementById('isi-absen').innerHTML = h + `</div>`;
-        }
+    function renderSiswa() {
+      const keyword = (document.getElementById("search-siswa").value || "").toLowerCase();
+      const filtered = appData.siswa.filter(
+        (s) => s.nama.toLowerCase().includes(keyword) || String(s.no).includes(keyword)
+      );
+      document.getElementById("siswa-list").innerHTML = filtered
+        .map(
+          (s) => `
+          <div class="list-item">
+            <div>
+              <strong>${s.no}. ${s.nama}</strong>
+              <div style="font-size: 0.8rem; color: var(--text-muted);">${s.peran}</div>
+            </div>
+            <span class="badge">${s.status}</span>
+          </div>
+        `
+        )
+        .join("");
+    }
 
-        function renderAdminAbsen() {
-            let h = "";
-            murid.forEach((n, i) => {
-                let no = (i+1).toString().padStart(2, '0');
-                let st = dataAbsen[no] || "HADIR";
-                h += `<div class="item"><span style="font-size:9px;">${n}</span><select onchange="updateStat('${no}', this.value)" style="border:none; font-size:9px; background:var(--doi-rose); color:#fff; border-radius:4px;"><option ${st==='HADIR'?'selected':''}>HADIR</option><option ${st==='IZIN'?'selected':''}>IZIN</option><option ${st==='SAKIT'?'selected':''}>SAKIT</option><option ${st==='ALPA'?'selected':''}>ALPA</option></select></div>`;
-            });
-            document.getElementById('admin-isi-absen').innerHTML = h;
-        }
+    function renderPiket() {
+      document.getElementById("piket-list").innerHTML = appData.piket
+        .map(
+          (p) => `
+          <div class="list-item">
+            <strong>${p.hari}</strong>
+            <span style="font-size: 0.85rem; color: var(--text-muted);">${p.anggota}</span>
+          </div>
+        `
+        )
+        .join("");
+    }
 
-        function updateStat(no, v) { dataAbsen[no] = v; localStorage.setItem('db_xencetwo_2026', JSON.stringify(dataAbsen)); }
+    function renderGaleri() {
+      document.getElementById("galeri-list").innerHTML = appData.galeri
+        .map(
+          (g) => `
+          <div class="gallery-card">
+            <img src="${g.url}" alt="${g.caption}" loading="lazy" />
+            <div class="gallery-caption">${g.caption}</div>
+          </div>
+        `
+        )
+        .join("");
+    }
 
-        function displayDate() {
-            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
-            document.getElementById('current-date').innerText = new Date().toLocaleDateString('id-ID', options).toUpperCase();
-        }
+    // Admin Actions
+    function addTugas() {
+      const mapel = document.getElementById("input-mapel").value.trim();
+      const detail = document.getElementById("input-tugas").value.trim();
+      if (!mapel || !detail) return alert("Isi nama mapel dan detail tugas terlebih dahulu.");
 
-        function toggleTheme() {
-            document.body.classList.toggle('dark-mode');
-            localStorage.setItem('theme', document.body.classList.contains('dark-mode') ? 'dark' : 'light');
-        }
+      appData.tugas.push({ mapel, detail });
+      saveData();
+      renderTasks();
+      document.getElementById("input-mapel").value = "";
+      document.getElementById("input-tugas").value = "";
+      playBeep();
+      alert("Tugas berhasil ditambahkan!");
+    }
 
-        function toggleAudio() {
-            const a = document.getElementById("audioPlayer");
-            const icon = document.getElementById("audio-icon");
-            if (a.paused) { a.play(); icon.innerText = "🔊"; } else { a.pause(); icon.innerText = "🔇"; }
-        }
+    function deleteTugas(index) {
+      appData.tugas.splice(index, 1);
+      saveData();
+      renderTasks();
+    }
 
-        function filterSiswa() {
-            let v = document.getElementById('searchSiswa').value.toUpperCase();
-            let items = document.getElementById('isi-siswa').getElementsByClassName('item');
-            for(let i=0; i<items.length; i++) {
-                items[i].style.display = items[i].innerText.toUpperCase().includes(v) ? "" : "none";
-            }
-        }
+    function updateMission() {
+      const title = document.getElementById("input-mission-title").value.trim();
+      const desc = document.getElementById("input-mission-desc").value.trim();
+      if (!title) return alert("Judul misi tidak boleh kosong.");
 
-        function renderSiswa() {
-            let h = "";
-            murid.sort().forEach((n, i) => {
-                h += `<div class="item"><span>${n}</span><span style="color:var(--doi-pink); font-size:9px;">${(i+1).toString().padStart(2,'0')}</span></div>`;
-            });
-            document.getElementById('isi-siswa').innerHTML = h;
-        }
-
-        function openAdminModal() { if(isAdmin) move('admin-page'); else document.getElementById('admin-modal').style.display = 'flex'; }
-        function closeModal() { document.getElementById('admin-modal').style.display = 'none'; }
-        function verifyAdmin() { 
-            if(document.getElementById('admin-pass').value === "123ADMIN") { isAdmin = true; closeModal(); move('admin-page'); } 
-            else { alert("WRONG_PASS"); } 
-        }
-
-        setInterval(updateNextClass, 60000);
-    </script>
+      appData.mission = {
+        title,
+        desc: desc || "Agenda aktif kelas SCI_XENCETWO."
+      };
+      saveData();
+      renderMission();
+      document.getElementById("input-mission-title").value = "";
+      document.getElementById("input-mission-desc").value = "";
+      playBeep();
+      alert("NEXT_MISSION diperbarui!");
+    }
+  </script>
 </body>
 </html>
